@@ -16,6 +16,6 @@ agentcontract diff v1.json v2.json
 <div dir="rtl">
 
 - بدون وابستگی خارجی (Node.js 18+ ESM + TypeScript `.d.ts`)
-- [دموی تعاملی آنلاین](https://mrzroot.github.io/agentcontract/) · مجوز MIT
+- [دموی تعاملی آنلاین](https://mrzroot.github.io/agentcontract/?lang=fa) · مجوز MIT
 
 </div>

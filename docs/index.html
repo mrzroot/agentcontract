@@ -1,115 +1,251 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr" data-theme="light" data-theme-mode="system">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>agentcontract · Tool-Schema Linter, Fuzzer &amp; Diff Gate</title>
-  <meta name="description" content="Validate OpenAI and MCP tool JSON Schemas, synthesize adversarial fuzz payloads, and detect breaking schema diffs offline." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet" />
-  <style>
-    :root { --bg:#120e0a; --surface:#1b1510; --surface2:#261e16; --border:#3b2f23; --text:#f5efe6; --muted:#b6a897; --accent:#f2b84b; --accent2:#d9822b; --on-accent:#1a1106; --ok:#34d399; --bad:#f87171; }
-    [data-theme="light"] { --bg:#faf4e6; --surface:#fffdf8; --surface2:#f2e9d8; --border:#dfd2bc; --text:#1c1610; --muted:#5e5042; --accent:#b8470a; --accent2:#92400e; --on-accent:#fffdf8; --ok:#059669; --bad:#dc2626; }
-    *{box-sizing:border-box}
-    body{margin:0;background:var(--bg);color:var(--text);font-family:"Vazirmatn",system-ui,sans-serif;line-height:1.65}
-    code,pre,textarea{font-family:"JetBrains Mono","Vazirmatn",monospace}
-    .wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:28px}
-    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem}
-    .badge{font-size:.78rem;padding:3px 10px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);color:var(--accent)}
-    .controls{display:flex;gap:8px;flex-wrap:wrap}
-    button,.btn{cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:7px 14px;border-radius:10px;font-family:inherit;font-size:.88rem;text-decoration:none}
-    button:hover,.btn:hover{border-color:var(--accent)}
-    .btn-primary{background:var(--accent);color:var(--on-accent);border-color:transparent;font-weight:700}
-    .hero,.lab{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;margin-bottom:20px}
-    h1{margin:0 0 10px;font-size:clamp(1.7rem,3vw,2.35rem);line-height:1.2}
-    .lead{color:var(--muted);margin:0 0 16px;max-width:72ch}
-    pre{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px;overflow-x:auto;font-size:.82rem;margin:0}
-    textarea{width:100%;min-height:190px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:.8rem}
-    .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
-    @media(max-width:760px){.split{grid-template-columns:1fr}}
-    footer{margin-top:36px;color:var(--muted);font-size:.86rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
-    footer a{color:var(--accent)}
-  </style>
-<link rel="stylesheet" href="/assets/studio-mark.css"><script defer src="motion.js"></script></head>
+  <title>agentcontract · Tool-Schema Contract Linter, Fuzzer &amp; Diff Gate</title>
+  <meta name="description" content="Validate OpenAI, MCP, and Anthropic tool JSON Schemas offline, synthesize adversarial boundary fuzz payloads, and catch breaking parameter diffs in CI." />
+  <link rel="canonical" href="https://mrzroot.github.io/agentcontract/" />
+  <meta property="og:title" content="agentcontract · Contract Drafting Table for AI Tool Schemas" />
+  <meta property="og:description" content="Zero-dependency contract validator, adversarial boundary fuzzer, and breaking-change diff CLI for AI agent and MCP tool schemas." />
+  <meta property="og:url" content="https://mrzroot.github.io/agentcontract/" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231d4ed8'/%3E%3Cpath d='M7 9h12l6 6v8H7V9zm11 1v6h6' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Cpath d='M11 19l3 3 6-6' fill='none' stroke='%2334d399' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <script>
+    (() => {
+      try {
+        const sp = new URLSearchParams(location.search);
+        const qLang = sp.get("lang");
+        const savedLang = localStorage.getItem("mrz-lang");
+        const lang = (qLang === "fa" || qLang === "en") ? qLang : ((savedLang === "fa" || savedLang === "en") ? savedLang : (navigator.language && navigator.language.toLowerCase().startsWith("fa") ? "fa" : "en"));
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "fa" ? "rtl" : "ltr";
+
+        const savedTheme = localStorage.getItem("mrz-theme");
+        const mode = (savedTheme === "dark" || savedTheme === "light" || savedTheme === "system") ? savedTheme : "system";
+        const dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        document.documentElement.dataset.themeMode = mode;
+        document.documentElement.dataset.theme = mode === "system" ? (dark ? "dark" : "light") : mode;
+      } catch {}
+    })();
+  </script>
+  <link rel="stylesheet" href="drafting.css" />
+</head>
 <body>
-  <div class="wrap">
-    <header>
-      <div class="brand"><span>📜 agentcontract</span><span class="badge">v1.0.0 · MIT</span></div>
-      <div class="controls">
-        <button id="langBtn" type="button">فارسی / EN</button>
-        <button id="themeBtn" type="button">☀️ / 🌙</button>
+  <a class="skip-link" href="#main" data-i18n="skip">Skip to content</a>
+  <div class="page-shell">
+    <div class="ruler-bar" aria-hidden="true">
+      <div class="ruler-coords">
+        <span>A1 · VALIDATOR</span>
+        <span>B2 · FUZZER</span>
+        <span>C3 · DIFF GATE</span>
+        <span>D4 · CI EXIT</span>
+      </div>
+      <span data-i18n="coordRight">ZERO RUNTIME DEPS · NODE 18+ ESM · MIT</span>
+    </div>
+
+    <header class="site-header">
+      <a class="brand" href="#main">
+        <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="6" fill="none" stroke="currentColor" stroke-width="2" />
+          <path d="M9 9h10l4 4v10H9V9z" fill="none" stroke="var(--accent)" stroke-width="2" />
+          <path d="M12 18l3 3 5-5" fill="none" stroke="var(--ok)" stroke-width="2.2" />
+        </svg>
+        <span class="brand-name">agentcontract</span>
+        <span class="brand-tag">v1.0.0</span>
+      </a>
+
+      <nav class="header-controls" aria-label="Site controls">
+        <div class="segmented" role="group" aria-label="Language">
+          <button type="button" data-lang-choice="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang-choice="fa" aria-pressed="false">فارسی</button>
+        </div>
+        <div class="segmented" role="group" aria-label="Theme">
+          <button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button>
+          <button type="button" data-theme-choice="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-choice="system" aria-pressed="true">System</button>
+        </div>
         <a class="btn" href="https://github.com/mrzroot/agentcontract" target="_blank" rel="noopener">GitHub</a>
-        <a class="btn" href="https://mrzroot.github.io/">mrzroot</a>
-      </div>
+        <a class="btn" href="https://mrzroot.github.io/" data-eco>MRZ Atlas</a>
+      </nav>
     </header>
-    <section class="hero">
-      <h1 data-i18n="title">Tool-Schema Linter, Boundary Fuzzer &amp; Diff Gate</h1>
-      <p class="lead" data-i18n="lead">Audit OpenAI and MCP tool JSON Schemas for missing bounds and ambiguous descriptions, synthesize adversarial test cases, and catch breaking parameter changes before deploying agents.</p>
-      <pre><code>agentcontract check tools.json --strict --json
+
+    <main id="main">
+      <section class="hero-board" aria-labelledby="hero-h1">
+        <div>
+          <div class="eyebrow" data-i18n="eyebrow">AI &amp; MCP TOOL SCHEMA CONTRACT GATE</div>
+          <h1 id="hero-h1" data-i18n="heroTitle">The Contract Drafting Table for AI Tool Schemas</h1>
+          <p class="lead" data-i18n="heroLead">LLM tool calls fail silently when schemas omit descriptions, leave additionalProperties open, accept unbounded strings, or ship breaking changes. agentcontract validates schemas, synthesizes adversarial boundary payloads, and blocks breaking v1→v2 diffs offline.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#workbench" data-i18n="ctaLab">Open Interactive Table</a>
+            <a class="btn" href="https://github.com/mrzroot/agentcontract#readme" target="_blank" rel="noopener" data-i18n="ctaRepo">Source &amp; Tests</a>
+          </div>
+          <pre class="install-box"><code>npm i -g github:mrzroot/agentcontract
+agentcontract check tools.json --strict --json
 agentcontract fuzz tools.json --json
-agentcontract diff v1.json v2.json</code></pre>
-    </section>
-    <section class="lab">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
-        <h2 style="margin:0" data-i18n="labTitle">Browser Tool Contract Linter &amp; Fuzzer</h2>
-        <button class="btn-primary" id="runBtn" type="button" data-i18n="run">Check &amp; Fuzz</button>
+agentcontract diff v1_tools.json v2_tools.json --json</code></pre>
+        </div>
+
+        <div class="scanner-panel">
+          <div class="scanner-head">
+            <span data-i18n="scannerTitle">BLUEPRINT OPTICAL SCANNER</span>
+            <span data-i18n="scannerHint">Click any stage to inspect</span>
+          </div>
+          <div class="scanner-canvas-wrap">
+            <canvas id="scannerCanvas" aria-label="Animated three-stage contract verification blueprint"></canvas>
+          </div>
+          <div class="stage-buttons" role="group" aria-label="Inspection stage">
+            <button type="button" class="stage-btn" data-stage="0" aria-pressed="true" data-i18n="stageCheck">1. Check</button>
+            <button type="button" class="stage-btn" data-stage="1" aria-pressed="false" data-i18n="stageFuzz">2. Fuzz</button>
+            <button type="button" class="stage-btn" data-stage="2" aria-pressed="false" data-i18n="stageDiff">3. Diff Gate</button>
+          </div>
+          <p class="stage-caption" id="stageCaption"></p>
+        </div>
+      </section>
+
+      <section aria-labelledby="pipe-h2">
+        <h2 class="sec-title" id="pipe-h2" data-i18n="pipeTitle">Three Deterministic Verification Gates</h2>
+        <p class="sec-sub" data-i18n="pipeSub">Every check runs offline in Node.js 18+ with zero dependencies and TypeScript declarations included.</p>
+        <div class="pipeline-grid">
+          <article class="pipe-card">
+            <div class="pipe-num">GATE 01 · src/validator.mjs</div>
+            <h3 data-i18n="p1Title">Schema Contract Linter</h3>
+            <p data-i18n="p1Desc">Normalizes OpenAI, MCP (inputSchema), and Anthropic (input_schema) definitions up to depth 12 and flags ambiguity before agents guess parameters.</p>
+            <ul class="rule-list">
+              <li class="rule-chip">MISSING_NAME</li>
+              <li class="rule-chip">DUPLICATE_NAME</li>
+              <li class="rule-chip">WEAK_DESCRIPTION</li>
+              <li class="rule-chip">OPEN_OBJECT</li>
+              <li class="rule-chip">UNBOUNDED_STRING</li>
+              <li class="rule-chip">UNBOUNDED_ARRAY</li>
+            </ul>
+          </article>
+          <article class="pipe-card">
+            <div class="pipe-num">GATE 02 · src/fuzzer.mjs</div>
+            <h3 data-i18n="p2Title">Adversarial Boundary Fuzzer</h3>
+            <p data-i18n="p2Desc">Generates valid baseline inputs alongside path-traversal, SQLi, bidi RTL override, 4096-char strings, 250-item arrays, and missing-required cases.</p>
+            <ul class="rule-list">
+              <li class="rule-chip">../../etc/passwd</li>
+              <li class="rule-chip">U+202E rtl-override</li>
+              <li class="rule-chip">A×4096</li>
+              <li class="rule-chip">-999999</li>
+              <li class="rule-chip">missing-required</li>
+            </ul>
+          </article>
+          <article class="pipe-card">
+            <div class="pipe-num">GATE 03 · src/diff.mjs</div>
+            <h3 data-i18n="p3Title">Breaking-Change Diff Gate</h3>
+            <p data-i18n="p3Desc">Separates safe additive changes (TOOL_ADDED, OPTIONAL_ADDED) from breaking contract edits and returns CI exit code 1 when broken.</p>
+            <ul class="rule-list">
+              <li class="rule-chip">TOOL_REMOVED</li>
+              <li class="rule-chip">REQUIRED_ADDED</li>
+              <li class="rule-chip">PARAM_REMOVED</li>
+              <li class="rule-chip">TYPE_CHANGED</li>
+              <li class="rule-chip">OPTIONAL_ADDED</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="workbench" id="workbench" aria-labelledby="wb-h2">
+        <div class="wb-top">
+          <div>
+            <h2 class="sec-title" id="wb-h2" data-i18n="wbTitle">Interactive Contract Workbench</h2>
+          </div>
+          <span class="wb-note" data-i18n="wbBadge">Browser port of validator.mjs, fuzzer.mjs &amp; diff.mjs</span>
+        </div>
+
+        <div class="wb-controls">
+          <div class="segmented" role="group" aria-label="Workbench mode">
+            <button type="button" id="tabCheck" aria-pressed="true" data-i18n="modeCheck">Check &amp; Fuzz</button>
+            <button type="button" id="tabDiff" aria-pressed="false" data-i18n="modeDiff">v1 → v2 Diff Gate</button>
+          </div>
+        </div>
+
+        <div id="panelCheck">
+          <div class="wb-controls">
+            <div class="presets">
+              <button type="button" class="preset-btn" data-preset="risky" data-i18n="presetRisky">Risky: delete_file</button>
+              <button type="button" class="preset-btn" data-preset="unbounded" data-i18n="presetUnbounded">Unbounded: transfer_funds</button>
+              <button type="button" class="preset-btn" data-preset="clean" data-i18n="presetClean">Hardened: search_docs</button>
+            </div>
+            <button type="button" class="btn btn-primary" id="runCheckBtn" data-i18n="btnRunCheck">Run Check &amp; Fuzz</button>
+          </div>
+          <div class="split">
+            <div>
+              <label class="pane-label" for="schemaIn" data-i18n="schemaLabel">Tool Schema JSON (OpenAI / MCP / Anthropic)</label>
+              <textarea class="editor" id="schemaIn" spellcheck="false"></textarea>
+            </div>
+            <div>
+              <div class="pane-label" data-i18n="outCheckLabel">Findings &amp; Synthesized Fuzz Probes</div>
+              <div class="summary-strip" id="checkSummary"></div>
+              <div class="output-box" id="checkOut" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="panelDiff" class="hidden">
+          <div class="wb-controls">
+            <span class="wb-note">v1_tools.json ↔ v2_tools.json</span>
+            <button type="button" class="btn btn-primary" id="runDiffBtn" data-i18n="btnRunDiff">Run Diff Gate</button>
+          </div>
+          <div class="split">
+            <div>
+              <label class="pane-label" for="v1In" data-i18n="v1Label">Contract v1 (Baseline)</label>
+              <textarea class="editor" id="v1In" spellcheck="false" style="min-height:140px;margin-bottom:10px"></textarea>
+              <label class="pane-label" for="v2In" data-i18n="v2Label">Contract v2 (Proposed)</label>
+              <textarea class="editor" id="v2In" spellcheck="false" style="min-height:140px"></textarea>
+            </div>
+            <div>
+              <div class="pane-label" data-i18n="diffOutLabel">Compatibility Verdict &amp; Diff Findings</div>
+              <div class="summary-strip" id="diffSummary"></div>
+              <div class="output-box" id="diffOut" aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+
+        <p class="sec-sub" style="margin:14px 0 0;font-size:0.82rem" data-i18n="noteHonesty">Note: This browser workbench runs a faithful JS port of src/validator.mjs, src/fuzzer.mjs, and src/diff.mjs locally in your browser without file I/O.</p>
+      </section>
+
+      <section class="ref-grid" aria-labelledby="cli-h3">
+        <div class="card">
+          <h3 id="cli-h3" data-i18n="cliTitle">CLI Commands &amp; Programmatic ESM API</h3>
+          <pre class="install-box"><code>import { checkTools, fuzzTool, diffContracts } from "agentcontract";
+
+const report = checkTools(toolsJson);
+const probes = fuzzTool(toolsJson[0]);
+const diff   = diffContracts(v1Json, v2Json);</code></pre>
+        </div>
+        <div class="card">
+          <h3 data-i18n="exitTitle">Verified Exit Codes</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="thCode">Code</th>
+                  <th data-i18n="thMeaning">Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>0</code></td><td data-i18n="exit0">Clean contract / non-breaking diff / help or version</td></tr>
+                <tr><td><code>1</code></td><td data-i18n="exit1">Validation error (--strict: any finding) or breaking diff</td></tr>
+                <tr><td><code>2</code></td><td data-i18n="exit2">Missing/invalid JSON file, missing second diff file, or unknown command</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span data-i18n="footLeft">agentcontract v1.0.0 · Built by Mohammadreza Zare (mrzroot)</span>
+      <div>
+        <a href="https://mrzroot.github.io/" data-eco data-i18n="footPortfolio">MRZ Ecosystem</a>
+        &nbsp;·&nbsp;
+        <a href="https://github.com/mrzroot/agentcontract" target="_blank" rel="noopener" data-i18n="footRelease">GitHub Repository</a>
       </div>
-      <div class="split">
-        <textarea id="schemaIn"></textarea>
-        <pre id="out"></pre>
-      </div>
-    </section>
-    <footer>
-      <span>agentcontract · Mohammadreza Zare (<a href="https://github.com/mrzroot">mrzroot</a>)</span>
-      <span data-i18n="foot">Zero runtime dependencies · Node.js 18+ ESM</span>
     </footer>
   </div>
-  <script>
-    const SAMPLE = [{
-      name: "delete_file",
-      description: "Delete file",
-      parameters: { type: "object", required: ["path"], properties: { path: { type: "string" } } }
-    }];
-    document.getElementById("schemaIn").value = JSON.stringify(SAMPLE, null, 2);
-    const I18N = {
-      en: { title:"Tool-Schema Linter, Boundary Fuzzer & Diff Gate", lead:"Audit OpenAI and MCP tool JSON Schemas for missing bounds and ambiguous descriptions, synthesize adversarial test cases, and catch breaking parameter changes before deploying agents.", labTitle:"Browser Tool Contract Linter & Fuzzer", run:"Check & Fuzz", foot:"Zero runtime dependencies · Node.js 18+ ESM" },
-      fa: { title:"اعتبارسنج و فازیِر قرارداد ابزارهای ایجنت", lead:"اسکیمای ابزارهای OpenAI و MCP را برای فیلدهای بی‌محدودیت و توضیحات مبهم ممیزی کنید، ورودی‌های فازی بسازید و تغییرات شکننده را پیش از استقرار بگیرید.", labTitle:"بررسی و فازینگ آنلاین قرارداد ابزار", run:"بررسی و فازینگ", foot:"بدون وابستگی خارجی · Node.js 18+ ESM" }
-    };
-    let lang = "en";
-    function runCheck(){
-      try {
-        const list = JSON.parse(document.getElementById("schemaIn").value);
-        const tools = Array.isArray(list) ? list : [list];
-        const findings = [];
-        const fuzz = [];
-        for (const t of tools) {
-          const p = t.parameters || t.inputSchema || {};
-          if (!t.description || t.description.length < 8) findings.push(`[ERROR] ${t.name}: WEAK_DESCRIPTION`);
-          if (p.additionalProperties !== false) findings.push(`[WARN]  ${t.name}: OPEN_OBJECT (set additionalProperties: false)`);
-          for (const [k, s] of Object.entries(p.properties || {})) {
-            if (!s.description) findings.push(`[WARN]  ${t.name}.${k}: MISSING_PARAM_DESC`);
-            if (s.type === "string" && s.maxLength == null && !s.enum) {
-              findings.push(`[WARN]  ${t.name}.${k}: UNBOUNDED_STRING`);
-              fuzz.push({ tool: t.name, probe: `${k}:path-traversal`, payload: { [k]: "../../etc/passwd" } });
-              fuzz.push({ tool: t.name, probe: `${k}:rtl-override`, payload: { [k]: "safe_\u202eexe.txt" } });
-            }
-          }
-        }
-        document.getElementById("out").textContent =
-          "=== CONTRACT FINDINGS ===\n" + (findings.join("\n") || "Clean contract!") +
-          "\n\n=== GENERATED ADVERSARIAL PROBES ===\n" + JSON.stringify(fuzz, null, 2);
-      } catch (e) {
-        document.getElementById("out").textContent = "JSON parse error: " + e.message;
-      }
-    }
-    document.getElementById("runBtn").onclick = runCheck;
-    document.getElementById("langBtn").onclick = () => { lang = lang === "en" ? "fa" : "en"; document.documentElement.lang = lang; document.documentElement.dir = lang === "fa" ? "rtl" : "ltr"; document.querySelectorAll("[data-i18n]").forEach(el => { const k = el.dataset.i18n; if(I18N[lang][k]) el.textContent = I18N[lang][k]; }); };
-    document.getElementById("themeBtn").onclick = () => { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "dark" ? "light" : "dark"; };
-    runCheck();
-  </script>
-
-
+  <script src="drafting.js" defer></script>
 </body>
 </html>
