@@ -5,6 +5,16 @@ import { diffContracts } from "./diff.mjs";
 
 const VERSION = "1.0.0";
 
+// Returns undefined (never a JSON.parse result) after printing why the file could not be loaded.
+function readJson(file) {
+  try {
+    return JSON.parse(fs.readFileSync(file, "utf8"));
+  } catch (err) {
+    console.error(`${err instanceof SyntaxError ? "Invalid JSON in" : "Cannot read"} ${file}: ${err.message}`);
+    return undefined;
+  }
+}
+
 export async function runCli(argv) {
   const cmd = argv[0];
   const asJson = argv.includes("--json");
@@ -19,7 +29,8 @@ export async function runCli(argv) {
   }
   const files = argv.slice(1).filter((a) => !a.startsWith("-"));
   if (!files[0]) { console.error("Missing schema JSON file"); return 2; }
-  const data = JSON.parse(fs.readFileSync(files[0], "utf8"));
+  const data = readJson(files[0]);
+  if (data === undefined) return 2;
 
   if (cmd === "check") {
     const res = checkTools(data);
@@ -33,7 +44,8 @@ export async function runCli(argv) {
   }
   if (cmd === "diff") {
     if (!files[1]) { console.error("Need two schema files for diff"); return 2; }
-    const next = JSON.parse(fs.readFileSync(files[1], "utf8"));
+    const next = readJson(files[1]);
+    if (next === undefined) return 2;
     const res = diffContracts(data, next);
     console.log(asJson ? JSON.stringify(res, null, 2) : `breaking=${res.breaking}, changes=${res.changes.length}`);
     return res.breaking ? 1 : 0;

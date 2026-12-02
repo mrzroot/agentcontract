@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { checkTools, fuzzTool, diffContracts } from "../src/index.mjs";
+import { runCli } from "../src/cli.mjs";
 
 const V1 = [{
   name: "read_invoice",
@@ -33,4 +37,24 @@ test("fuzzTool emits adversarial & boundary cases and diffContracts catches brea
   const d = diffContracts(V1, V2);
   assert.equal(d.breaking, true);
   assert.equal(d.changes[0].kind, "REQUIRED_ADDED");
+});
+
+test("malformed JSON prints a clear error naming the file and exits non-zero", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "agentcontract-"));
+  const bad = path.join(dir, "tools.json");
+  fs.writeFileSync(bad, '{"name": "x",,}');
+  const errors = [];
+  const realError = console.error;
+  console.error = (...args) => errors.push(args.join(" "));
+  let code;
+  try {
+    code = await runCli(["check", bad]);
+  } finally {
+    console.error = realError;
+  }
+  assert.equal(code, 2);
+  assert.equal(errors.length, 1);
+  assert.match(errors[0], /^Invalid JSON in /);
+  assert.ok(errors[0].includes(bad), errors[0]);
+  assert.match(errors[0], /position \d+/);
 });
