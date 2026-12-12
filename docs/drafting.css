@@ -30,11 +30,11 @@
   --accent: #1d4ed8;
   --accent-soft: rgba(29, 78, 216, 0.11);
   --on-accent: #ffffff;
-  --ok: #047857;
+  --ok: #046249;
   --ok-soft: rgba(4, 120, 87, 0.12);
-  --warn: #b45309;
+  --warn: #94400a;
   --warn-soft: rgba(180, 83, 9, 0.12);
-  --bad: #dc2626;
+  --bad: #b91c1c;
   --bad-soft: rgba(220, 38, 38, 0.12);
   --shadow: 0 12px 30px rgba(21, 27, 38, 0.07);
   --font-display: "Bricolage Grotesque", "Vazirmatn", system-ui, sans-serif;

@@ -83,7 +83,7 @@ html[data-theme=dark] .mrz-tt .i-moon,html:not([data-theme=dark]) .mrz-tt .i-sun
             <a class="btn btn-primary" href="#workbench" data-i18n="ctaLab">Open Interactive Table</a>
             <a class="btn" href="https://github.com/mrzroot/agentcontract#readme" target="_blank" rel="noopener" data-i18n="ctaRepo">Source &amp; Tests</a>
           </div>
-          <pre class="install-box"><code>npm i -g github:mrzroot/agentcontract
+          <pre class="install-box" tabindex="0"><code>npm i -g github:mrzroot/agentcontract
 agentcontract check tools.json --strict --json
 agentcontract fuzz tools.json --json
 agentcontract diff v1_tools.json v2_tools.json --json</code></pre>
@@ -182,7 +182,7 @@ agentcontract diff v1_tools.json v2_tools.json --json</code></pre>
             <div>
               <div class="pane-label" data-i18n="outCheckLabel">Findings &amp; Synthesized Fuzz Probes</div>
               <div class="summary-strip" id="checkSummary"></div>
-              <div class="output-box" id="checkOut" aria-live="polite"></div>
+              <div class="output-box" id="checkOut" aria-live="polite" tabindex="0"></div>
             </div>
           </div>
         </div>
@@ -213,7 +213,7 @@ agentcontract diff v1_tools.json v2_tools.json --json</code></pre>
       <section class="ref-grid" aria-labelledby="cli-h3">
         <div class="card">
           <h3 id="cli-h3" data-i18n="cliTitle">CLI Commands &amp; Programmatic ESM API</h3>
-          <pre class="install-box"><code>import { checkTools, fuzzTool, diffContracts } from "agentcontract";
+          <pre class="install-box" tabindex="0"><code>import { checkTools, fuzzTool, diffContracts } from "agentcontract";
 
 const report = checkTools(toolsJson);
 const probes = fuzzTool(toolsJson[0]);
@@ -221,7 +221,7 @@ const diff   = diffContracts(v1Json, v2Json);</code></pre>
         </div>
         <div class="card">
           <h3 data-i18n="exitTitle">Verified Exit Codes</h3>
-          <div class="table-wrap">
+          <div class="table-wrap" tabindex="0">
             <table>
               <thead>
                 <tr>
